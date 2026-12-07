@@ -8,6 +8,7 @@ import { useCategories } from "../hooks/useCategories";
 import Modal from "../components/Modal";
 import NameForm from "../components/NameForm";
 import ManageItem from "../components/ManageItem";
+import { confirmDelete, toast } from "../utils/notify";
 
 const TABS = [
   { value: "expense", label: "Pengeluaran" },
@@ -19,7 +20,6 @@ export default function Categories() {
   const [version, setVersion] = useState(0);
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState(null);
-  const [message, setMessage] = useState("");
 
   const { categories, loading, error } = useCategories(tab, version);
 
@@ -35,7 +35,7 @@ export default function Categories() {
     setFormOpen(true);
   };
 
-  const handleSubmit = async (name) => {
+    const handleSubmit = async (name) => {
     if (editing) {
       await updateCategory(editing.id, { name });
     } else {
@@ -43,17 +43,19 @@ export default function Categories() {
     }
     setFormOpen(false);
     reload();
+    toast.success(editing ? "Kategori diperbarui" : "Kategori ditambahkan");
   };
 
   const handleDelete = async (item) => {
-    if (!window.confirm(`Hapus kategori "${item.name}"?`)) return;
+    const ok = await confirmDelete(`Kategori "${item.name}" akan dihapus.`);
+    if (!ok) return;
 
-    setMessage("");
     try {
       await deleteCategory(item.id);
       reload();
+      toast.success("Kategori dihapus");
     } catch (err) {
-      setMessage(err.response?.data?.message || "Gagal menghapus kategori");
+      toast.error(err.response?.data?.message || "Gagal menghapus kategori");
     }
   };
 
@@ -76,7 +78,7 @@ export default function Categories() {
         ))}
       </div>
 
-      {(error || message) && <div className="error">{error || message}</div>}
+      {error && <div className="error">{error}</div>}
       {loading && categories.length === 0 && <p>Memuat...</p>}
 
       <ul className={`tx-list ${loading ? "dim" : ""}`}>

@@ -6,6 +6,7 @@ import { rupiah } from "../utils/format";
 import Modal from "../components/Modal";
 import TransactionForm from "../components/TransactionForm";
 import TransactionItem from "../components/TransactionItem";
+import { confirmDelete, toast } from "../utils/notify";
 
 const TYPES = [
   { value: "", label: "Semua" },
@@ -83,27 +84,29 @@ export default function Transactions() {
 
   const closeForm = () => setFormOpen(false);
 
-  const handleSaved = (isNew) => {
+    const handleSaved = (isNew) => {
     setFormOpen(false);
     if (isNew) setPage(1);
     setRefresh((n) => n + 1);
+    toast.success(isNew ? "Transaksi ditambahkan" : "Transaksi diperbarui");
   };
 
   const handleDelete = async (item) => {
-    const ok = window.confirm(
-      `Hapus ${item.category.name} ${rupiah(item.amount)}?`
+    const ok = await confirmDelete(
+      `${item.category.name} ${rupiah(item.amount)} akan dihapus.`
     );
     if (!ok) return;
 
     try {
       await deleteTransaction(item.id);
+      toast.success("Transaksi dihapus");
       if (items.length === 1 && page > 1) {
         setPage(page - 1);
       } else {
         setRefresh((n) => n + 1);
       }
     } catch (err) {
-      setError(err.response?.data?.message || "Gagal menghapus transaksi");
+      toast.error(err.response?.data?.message || "Gagal menghapus transaksi");
     }
   };
 

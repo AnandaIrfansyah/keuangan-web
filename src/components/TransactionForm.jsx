@@ -3,6 +3,13 @@ import { createTransaction, updateTransaction } from "../api/transactions";
 
 const today = () => new Date().toLocaleDateString("sv-SE"); // format YYYY-MM-DD, zona waktu lokal
 
+const WORK_CATEGORIES = [
+  "Pendapatan ShopeeFood",
+  "Bensin",
+  "Oli",
+  "Service Motor",
+];
+
 export default function TransactionForm({ initial, categories, wallets, onSaved }) {
   const isEdit = Boolean(initial);
 
@@ -38,8 +45,9 @@ export default function TransactionForm({ initial, categories, wallets, onSaved 
     setForm((f) => ({
       ...f,
       category_id: id,
-      is_work_related:
-        category?.name === "Pendapatan ShopeeFood" ? true : f.is_work_related,
+      is_work_related: WORK_CATEGORIES.includes(category?.name)
+        ? true
+        : f.is_work_related,
     }));
   };
 

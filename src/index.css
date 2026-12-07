@@ -1,3 +1,14 @@
+@import "tailwindcss";
+
+@theme static {
+  --color-brand: #2563eb;
+  --color-brand-dark: #1d4ed8;
+  --color-income: #15803d;
+  --color-expense: #b91c1c;
+}
+
+@layer components {
+
 :root {
   --primary: #2563eb;
   --primary-dark: #1d4ed8;
@@ -260,3 +271,6 @@ p { color: var(--muted); margin: 0 0 20px; }
 .section-head a { color: var(--primary); font-size: 0.9rem; text-decoration: none; }
 
 .dim { opacity: 0.5; transition: opacity 0.2s; }
+
+h1, h2 { font-weight: 700; }
+}
