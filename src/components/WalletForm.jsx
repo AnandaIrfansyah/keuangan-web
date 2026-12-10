@@ -32,12 +32,24 @@ export default function WalletForm({ initial, onSubmit }) {
     }
   };
 
-  return (
-    <form onSubmit={handleSubmit}>
-      {message && <div className="error">{message}</div>}
+  const inputClass =
+    "w-full rounded-xl border border-[#262626] bg-[#141414] px-3 py-3 text-base text-[#fafafa] placeholder-[#737373] outline-none transition focus:border-[#f59e0b] focus:ring-4 focus:ring-[#f59e0b]/20";
 
-      <div className="field">
-        <label htmlFor="name">Nama</label>
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      {message && (
+        <div className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-[#ef4444]">
+          {message}
+        </div>
+      )}
+
+      <div>
+        <label
+          htmlFor="name"
+          className="mb-1.5 block text-sm font-semibold text-[#a1a1a1]"
+        >
+          Nama
+        </label>
         <input
           id="name"
           type="text"
@@ -46,12 +58,22 @@ export default function WalletForm({ initial, onSubmit }) {
           onChange={(e) => setName(e.target.value)}
           autoFocus
           required
+          className={inputClass}
         />
-        {errors.name && <small className="field-error">{errors.name[0]}</small>}
+        {errors.name && (
+          <small className="mt-1 block text-xs text-[#ef4444]">
+            {errors.name[0]}
+          </small>
+        )}
       </div>
 
-      <div className="field">
-        <label htmlFor="initial_balance">Saldo awal (Rp)</label>
+      <div>
+        <label
+          htmlFor="initial_balance"
+          className="mb-1.5 block text-sm font-semibold text-[#a1a1a1]"
+        >
+          Saldo awal (Rp)
+        </label>
         <input
           id="initial_balance"
           type="number"
@@ -59,14 +81,23 @@ export default function WalletForm({ initial, onSubmit }) {
           step="1"
           value={initialBalance}
           onChange={(e) => setInitialBalance(e.target.value)}
+          className={inputClass}
         />
-        <small>Saldo saat mulai memakai aplikasi. Boleh minus.</small>
+        <small className="mt-1 block text-xs text-[#737373]">
+          Saldo saat mulai memakai aplikasi. Boleh minus.
+        </small>
         {errors.initial_balance && (
-          <small className="field-error">{errors.initial_balance[0]}</small>
+          <small className="mt-1 block text-xs text-[#ef4444]">
+            {errors.initial_balance[0]}
+          </small>
         )}
       </div>
 
-      <button className="btn" type="submit" disabled={submitting}>
+      <button
+        type="submit"
+        disabled={submitting}
+        className="w-full rounded-xl bg-[#f59e0b] py-3 text-base font-bold text-[#0a0a0a] transition hover:bg-[#d97706] disabled:cursor-not-allowed disabled:opacity-60"
+      >
         {submitting ? "Menyimpan..." : isEdit ? "Simpan perubahan" : "Tambah"}
       </button>
     </form>

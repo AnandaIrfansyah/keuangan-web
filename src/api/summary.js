@@ -13,5 +13,12 @@ export async function getSummary(params) {
       expense: Number(d.shopeefood.expense),
       net: Number(d.shopeefood.net),
     },
+    daily: d.daily.map((r) => ({
+      date: r.date,
+      income: Number(r.income),
+      expense: Number(r.expense),
+      workIncome: Number(r.work_income),
+      workExpense: Number(r.work_expense),
+    })),
   };
 }

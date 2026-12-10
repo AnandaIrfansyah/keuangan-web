@@ -1,7 +1,6 @@
 import { useState } from "react";
-import { createTransaction, updateTransaction } from "../api/transactions";
 
-const today = () => new Date().toLocaleDateString("sv-SE"); // format YYYY-MM-DD, zona waktu lokal
+const today = () => new Date().toLocaleDateString("sv-SE");
 
 const WORK_CATEGORIES = [
   "Pendapatan ShopeeFood",
@@ -26,7 +25,6 @@ export default function TransactionForm({ initial, categories, wallets, onSaved 
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  // data turunan: dihitung saat render, BUKAN state
   const visibleCategories = categories.filter((c) => c.type === form.type);
 
   const handleChange = (e) => {
@@ -65,6 +63,9 @@ export default function TransactionForm({ initial, categories, wallets, onSaved 
     };
 
     try {
+      const { createTransaction, updateTransaction } = await import(
+        "../api/transactions"
+      );
       if (isEdit) {
         await updateTransaction(initial.id, payload);
       } else {
@@ -83,31 +84,56 @@ export default function TransactionForm({ initial, categories, wallets, onSaved 
   };
 
   const fieldError = (name) =>
-    errors[name] && <small className="field-error">{errors[name][0]}</small>;
+    errors[name] && (
+      <small className="mt-1 block text-xs text-[#ef4444]">
+        {errors[name][0]}
+      </small>
+    );
+
+  const inputClass =
+    "w-full rounded-xl border border-[#262626] bg-[#141414] px-3 py-3 text-base text-[#fafafa] placeholder-[#737373] outline-none transition focus:border-[#f59e0b] focus:ring-4 focus:ring-[#f59e0b]/20";
 
   return (
-    <form onSubmit={handleSubmit}>
-      {message && <div className="error">{message}</div>}
+    <form onSubmit={handleSubmit} className="space-y-4">
+      {message && (
+        <div className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-[#ef4444]">
+          {message}
+        </div>
+      )}
 
-      <div className="chips">
+      {/* Type toggle */}
+      <div className="grid grid-cols-2 gap-2 rounded-xl border border-[#262626] bg-[#141414] p-1">
         <button
           type="button"
-          className={`chip ${form.type === "expense" ? "active" : ""}`}
           onClick={() => handleType("expense")}
+          className={`rounded-lg py-2 text-sm font-semibold transition ${
+            form.type === "expense"
+              ? "bg-[#ef4444] text-white"
+              : "text-[#737373] hover:text-[#fafafa]"
+          }`}
         >
           Pengeluaran
         </button>
         <button
           type="button"
-          className={`chip ${form.type === "income" ? "active" : ""}`}
           onClick={() => handleType("income")}
+          className={`rounded-lg py-2 text-sm font-semibold transition ${
+            form.type === "income"
+              ? "bg-[#10b981] text-white"
+              : "text-[#737373] hover:text-[#fafafa]"
+          }`}
         >
           Pemasukan
         </button>
       </div>
 
-      <div className="field">
-        <label htmlFor="amount">Jumlah (Rp)</label>
+      <div>
+        <label
+          htmlFor="amount"
+          className="mb-1.5 block text-sm font-semibold text-[#a1a1a1]"
+        >
+          Jumlah (Rp)
+        </label>
         <input
           id="amount"
           name="amount"
@@ -117,18 +143,25 @@ export default function TransactionForm({ initial, categories, wallets, onSaved 
           value={form.amount}
           onChange={handleChange}
           required
+          className={`${inputClass} font-display text-lg font-bold`}
         />
         {fieldError("amount")}
       </div>
 
-      <div className="field">
-        <label htmlFor="category_id">Kategori</label>
+      <div>
+        <label
+          htmlFor="category_id"
+          className="mb-1.5 block text-sm font-semibold text-[#a1a1a1]"
+        >
+          Kategori
+        </label>
         <select
           id="category_id"
           name="category_id"
           value={form.category_id}
           onChange={handleCategory}
           required
+          className={inputClass}
         >
           <option value="">Pilih kategori</option>
           {visibleCategories.map((c) => (
@@ -140,14 +173,20 @@ export default function TransactionForm({ initial, categories, wallets, onSaved 
         {fieldError("category_id")}
       </div>
 
-      <div className="field">
-        <label htmlFor="wallet_id">Dompet</label>
+      <div>
+        <label
+          htmlFor="wallet_id"
+          className="mb-1.5 block text-sm font-semibold text-[#a1a1a1]"
+        >
+          Dompet
+        </label>
         <select
           id="wallet_id"
           name="wallet_id"
           value={form.wallet_id}
           onChange={handleChange}
           required
+          className={inputClass}
         >
           {wallets.map((w) => (
             <option key={w.id} value={w.id}>
@@ -158,8 +197,13 @@ export default function TransactionForm({ initial, categories, wallets, onSaved 
         {fieldError("wallet_id")}
       </div>
 
-      <div className="field">
-        <label htmlFor="date">Tanggal</label>
+      <div>
+        <label
+          htmlFor="date"
+          className="mb-1.5 block text-sm font-semibold text-[#a1a1a1]"
+        >
+          Tanggal
+        </label>
         <input
           id="date"
           name="date"
@@ -167,12 +211,18 @@ export default function TransactionForm({ initial, categories, wallets, onSaved 
           value={form.date}
           onChange={handleChange}
           required
+          className={inputClass}
         />
         {fieldError("date")}
       </div>
 
-      <div className="field">
-        <label htmlFor="note">Catatan (opsional)</label>
+      <div>
+        <label
+          htmlFor="note"
+          className="mb-1.5 block text-sm font-semibold text-[#a1a1a1]"
+        >
+          Catatan (opsional)
+        </label>
         <input
           id="note"
           name="note"
@@ -180,21 +230,27 @@ export default function TransactionForm({ initial, categories, wallets, onSaved 
           maxLength={255}
           value={form.note}
           onChange={handleChange}
+          className={inputClass}
         />
         {fieldError("note")}
       </div>
 
-      <label className="check">
+      <label className="flex cursor-pointer items-center gap-2 text-sm text-[#a1a1a1]">
         <input
           name="is_work_related"
           type="checkbox"
           checked={form.is_work_related}
           onChange={handleChange}
+          className="h-4 w-4 rounded border-[#333333] bg-[#141414] text-[#f59e0b] focus:ring-[#f59e0b]/40"
         />
         Terkait kerja ShopeeFood
       </label>
 
-      <button className="btn" type="submit" disabled={submitting}>
+      <button
+        type="submit"
+        disabled={submitting}
+        className="w-full rounded-xl bg-[#f59e0b] py-3 text-base font-bold text-[#0a0a0a] transition hover:bg-[#d97706] disabled:cursor-not-allowed disabled:opacity-60"
+      >
         {submitting ? "Menyimpan..." : isEdit ? "Simpan perubahan" : "Simpan"}
       </button>
     </form>

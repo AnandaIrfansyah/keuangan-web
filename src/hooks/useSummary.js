@@ -1,21 +1,23 @@
 import { useEffect, useState } from "react";
 import { getSummary } from "../api/summary";
-import { periodRange } from "../utils/format";
 
-export function useSummary(period) {
-  const [state, setState] = useState({ period: null, data: null, error: "" });
+export function useSummary(from, to) {
+  const key = `${from}|${to}`;
+  const [state, setState] = useState({ key: null, data: null, error: "" });
 
   useEffect(() => {
+    if (!from || !to) return;
+
     let ignore = false;
 
-    getSummary(periodRange(period))
+    getSummary({ date_from: from, date_to: to })
       .then((data) => {
-        if (!ignore) setState({ period, data, error: "" });
+        if (!ignore) setState({ key, data, error: "" });
       })
       .catch((err) => {
         if (!ignore) {
           setState({
-            period,
+            key,
             data: null,
             error: err.response?.data?.message || "Gagal memuat ringkasan",
           });
@@ -25,9 +27,9 @@ export function useSummary(period) {
     return () => {
       ignore = true;
     };
-  }, [period]);
+  }, [from, to, key]);
 
-  const loading = state.period !== period;
+  const loading = state.key !== key;
 
   return {
     summary: state.data,

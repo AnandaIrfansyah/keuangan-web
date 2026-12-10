@@ -17,7 +17,6 @@ export default function TransferForm({ initial, wallets, onSubmit }) {
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  // data turunan: dihitung saat render, bukan state
   const sameWallet = form.from_wallet_id === form.to_wallet_id;
 
   const handleChange = (e) => {
@@ -57,7 +56,11 @@ export default function TransferForm({ initial, wallets, onSubmit }) {
   };
 
   const fieldError = (name) =>
-    errors[name] && <small className="field-error">{errors[name][0]}</small>;
+    errors[name] && (
+      <small className="mt-1 block text-xs text-[#ef4444]">
+        {errors[name][0]}
+      </small>
+    );
 
   const walletOptions = wallets.map((w) => (
     <option key={w.id} value={w.id}>
@@ -65,47 +68,77 @@ export default function TransferForm({ initial, wallets, onSubmit }) {
     </option>
   ));
 
-  return (
-    <form onSubmit={handleSubmit}>
-      {message && <div className="error">{message}</div>}
+  const inputClass =
+    "w-full rounded-xl border border-[#262626] bg-[#141414] px-3 py-3 text-base text-[#fafafa] placeholder-[#737373] outline-none transition focus:border-[#f59e0b] focus:ring-4 focus:ring-[#f59e0b]/20";
 
-      <div className="field">
-        <label htmlFor="from_wallet_id">Dari dompet</label>
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      {message && (
+        <div className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-[#ef4444]">
+          {message}
+        </div>
+      )}
+
+      <div>
+        <label
+          htmlFor="from_wallet_id"
+          className="mb-1.5 block text-sm font-semibold text-[#a1a1a1]"
+        >
+          Dari dompet
+        </label>
         <select
           id="from_wallet_id"
           name="from_wallet_id"
           value={form.from_wallet_id}
           onChange={handleChange}
+          className={inputClass}
         >
           {walletOptions}
         </select>
         {fieldError("from_wallet_id")}
       </div>
 
-      <div style={{ textAlign: "center", marginBottom: 8 }}>
-        <button type="button" className="chip" onClick={swap}>
-          <ArrowUpDown size={14} style={{ verticalAlign: "middle" }} /> Tukar
+      <div className="flex justify-center">
+        <button
+          type="button"
+          onClick={swap}
+          className="flex items-center gap-1.5 rounded-full border border-[#262626] bg-[#141414] px-3 py-1.5 text-xs font-semibold text-[#a1a1a1] transition hover:border-[#f59e0b]/50 hover:text-[#f59e0b]"
+        >
+          <ArrowUpDown size={14} /> Tukar
         </button>
       </div>
 
-      <div className="field">
-        <label htmlFor="to_wallet_id">Ke dompet</label>
+      <div>
+        <label
+          htmlFor="to_wallet_id"
+          className="mb-1.5 block text-sm font-semibold text-[#a1a1a1]"
+        >
+          Ke dompet
+        </label>
         <select
           id="to_wallet_id"
           name="to_wallet_id"
           value={form.to_wallet_id}
           onChange={handleChange}
+          className={inputClass}
         >
           {walletOptions}
         </select>
         {fieldError("to_wallet_id")}
         {sameWallet && (
-          <small className="field-error">Dompet asal dan tujuan harus berbeda</small>
+          <small className="mt-1 block text-xs text-[#ef4444]">
+            Dompet asal dan tujuan harus berbeda
+          </small>
         )}
       </div>
 
-      <div className="field">
-        <label htmlFor="amount">Jumlah (Rp)</label>
+      <div>
+        <label
+          htmlFor="amount"
+          className="mb-1.5 block text-sm font-semibold text-[#a1a1a1]"
+        >
+          Jumlah (Rp)
+        </label>
         <input
           id="amount"
           name="amount"
@@ -115,12 +148,18 @@ export default function TransferForm({ initial, wallets, onSubmit }) {
           value={form.amount}
           onChange={handleChange}
           required
+          className={inputClass}
         />
         {fieldError("amount")}
       </div>
 
-      <div className="field">
-        <label htmlFor="date">Tanggal</label>
+      <div>
+        <label
+          htmlFor="date"
+          className="mb-1.5 block text-sm font-semibold text-[#a1a1a1]"
+        >
+          Tanggal
+        </label>
         <input
           id="date"
           name="date"
@@ -128,12 +167,18 @@ export default function TransferForm({ initial, wallets, onSubmit }) {
           value={form.date}
           onChange={handleChange}
           required
+          className={inputClass}
         />
         {fieldError("date")}
       </div>
 
-      <div className="field">
-        <label htmlFor="note">Catatan (opsional)</label>
+      <div>
+        <label
+          htmlFor="note"
+          className="mb-1.5 block text-sm font-semibold text-[#a1a1a1]"
+        >
+          Catatan (opsional)
+        </label>
         <input
           id="note"
           name="note"
@@ -142,11 +187,16 @@ export default function TransferForm({ initial, wallets, onSubmit }) {
           placeholder="Contoh: COD, top up, tarik saldo"
           value={form.note}
           onChange={handleChange}
+          className={inputClass}
         />
         {fieldError("note")}
       </div>
 
-      <button className="btn" type="submit" disabled={submitting || sameWallet}>
+      <button
+        type="submit"
+        disabled={submitting || sameWallet}
+        className="w-full rounded-xl bg-[#f59e0b] py-3 text-base font-bold text-[#0a0a0a] transition hover:bg-[#d97706] disabled:cursor-not-allowed disabled:opacity-60"
+      >
         {submitting ? "Menyimpan..." : isEdit ? "Simpan perubahan" : "Catat transfer"}
       </button>
     </form>
