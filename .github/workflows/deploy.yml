@@ -1,0 +1,48 @@
+name: Build dan publish
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run build
+        env:
+          VITE_API_URL: https://keuangan-api.anandairfansyah.my.id/api
+
+      - name: Publish hasil build ke branch deploy
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+
+          REPO="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+
+          if git ls-remote --exit-code --heads "$REPO" deploy > /dev/null 2>&1; then
+            git clone --depth 1 --branch deploy "$REPO" ../site
+          else
+            git init -b deploy ../site
+            git -C ../site remote add origin "$REPO"
+          fi
+
+          find ../site -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a dist/. ../site/
+
+          cd ../site
+          git add -A
+          git diff --cached --quiet && echo "Tidak ada perubahan" && exit 0
+          git commit -m "build: ${GITHUB_SHA::7}"
+          git push origin deploy
